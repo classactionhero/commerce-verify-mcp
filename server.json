@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "app.classactionhero/commerce-verify",
-  "description": "Live price verification for paid agent APIs, with signed MATCH and DRIFT attestations.",
+  "description": "Verify AI agent purchases and API prices before trusting them: signed MATCH and DRIFT attestations.",
   "title": "Agent Commerce Verification",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "websiteUrl": "https://commerce-verify-mcp.jzeichner.workers.dev/",
   "remotes": [
     {
