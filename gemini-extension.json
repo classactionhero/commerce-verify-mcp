@@ -1,0 +1,10 @@
+{
+  "name": "commerce-verify",
+  "description": "Live price verification for paid agent APIs, with signed MATCH and DRIFT attestations.",
+  "version": "1.0.0",
+  "mcpServers": {
+    "commerce-verify": {
+      "httpUrl": "https://commerce-verify-mcp.jzeichner.workers.dev/mcp"
+    }
+  }
+}
