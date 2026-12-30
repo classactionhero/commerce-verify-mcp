@@ -1,0 +1,62 @@
+{
+  "slug": "commerce-verify",
+  "name": "commerce-verify",
+  "title": "Agent Commerce Verification",
+  "hostname": "commerce-verify-mcp.jzeichner.workers.dev",
+  "human_url": "https://commerce-verify-mcp.jzeichner.workers.dev/",
+  "source": "Live probes by commerce-verify plus its seed catalog of published listings",
+  "source_line": "Source: Live probe by commerce-verify at call time; catalog entries probed from the sellers' own published listings (Dec 28, 2026).",
+  "instructions": "Use verify_listing before paying any paid agent API: it probes the endpoint live, compares the live price to the listing, and returns a signed attestation (MATCH, DRIFT, PRICE_NOT_EXTRACTABLE, or UNREACHABLE). Use probe_endpoint for a raw reachability, x402, card rail, and MCP check. Use verify_attestation to re-check an attestation later. probe_catalog and verify_stats serve the seed catalog snapshot. Listings drift and nobody re-checks them; this server does.",
+  "description": "Verification layer for agent commerce: live probes of paid agent APIs and MCP endpoints that compare the live price to the listed price, detect x402 requirements and card rails, and issue HMAC-signed attestations (MATCH, DRIFT, PRICE_NOT_EXTRACTABLE, UNREACHABLE) that anyone can re-verify.",
+  "pointers": [
+    {
+      "sibling_slug": "mcp-eval",
+      "trigger_tools": [
+        "verify_endpoint"
+      ],
+      "triggers": [
+        "adjacency",
+        "cap"
+      ],
+      "condition": {
+        "field": "eval_score_on_file",
+        "op": "eq",
+        "value": true
+      },
+      "line_template": "mcp-eval has a published eval score for this endpoint. Source: Fleet directory https://classactionhero.app/api/",
+      "cap_line": "mcp-eval publishes eval scores for MCP servers. Source: Fleet directory https://classactionhero.app/api/"
+    }
+  ],
+  "skills": [
+    {
+      "name": "verify-paid-endpoint",
+      "description": "Use when an agent is about to pay a paid MCP endpoint or x402 resource and needs to know it is real, priced as advertised, and behaving. Teaches the canonical flow: the $0.05 verification call before payment, reading the attestation, and presenting drift (price, behavior, identity) as a stop/go verdict. Sellers take the $99/mo badge per endpoint catalog.",
+      "content": "---\nname: verify-paid-endpoint\ndescription: Use when an agent is about to pay a paid MCP endpoint or x402 resource and needs to know it is real, priced as advertised, and behaving. Teaches the canonical flow: the $0.05 verification call before payment, reading the attestation, and presenting drift (price, behavior, identity) as a stop/go verdict. Sellers take the $99/mo badge per endpoint catalog.\n---\n\n## What the skill teaches\n\nWhen money is about to move to an endpoint the caller does not control; that verification protects a payment roughly 2x its own price on an average x402 call, so it belongs before payment, not after a dispute.\n\n## Canonical call sequence\n\n1) Verification call on the endpoint + advertised terms. 2) Read the attestation and drift fields. 3) Pay, or stop and surface the drift.\n\n## Presentation rules (skill body)\n\nVerdict first: MATCHES / DRIFTED / UNREACHABLE, with the exact field that drifted. A drifted verdict is a stop recommendation, stated as one.\n\n## Serving notes (SEP-2640)\n\n- At publish, this spec becomes a single-file `SKILL.md` (frontmatter `name` = `verify-paid-endpoint`, description above, body = teaches + sequence + presentation) served at `skill://verify-paid-endpoint/SKILL.md`.\n- Server advertises `io.modelcontextprotocol/skills` under `capabilities.extensions` alongside `resources`; `skills/list` and `skills/get` return the manifest (SHA-256 + size per file); files served via `resources/read`.\n- Keep it compact: one file, no references folder unless a real second file earns its place. Any content edit changes the digest and revokes persisted host approvals, so edits batch into version bumps.\n- Fleet presentation standard inherited by every skill: verdict first, source line verbatim from the server result, freshness stamp shown, paid rungs named only at the point they unlock something.\n"
+    }
+  ],
+  "privacy_file": "privacy.md",
+  "golden": {
+    "tool": "verify_stats",
+    "args": {}
+  },
+  "receipts": true,
+  "funnel": {
+    "taste_mode": "stats",
+    "hero_tools": [
+      "verify_listing"
+    ],
+    "paid_path": {
+      "summary": "Pay per call instead: $0.05 USDC on Base through this server's x402 paid lane (POST /paid/mcp).",
+      "url": "https://commerce-verify-mcp.jzeichner.workers.dev/trust"
+    }
+  },
+  "seo_title": "Verify a paid agent API charges what its listing claims \u2014 Commerce Verify",
+  "seo_description": "Does this paid API actually charge what its listing claims? Commerce Verify probes paid agent APIs live and returns a signed attestation with a MATCH or DRIFT verdict that can be re-checked any time.",
+  "card_description": "Live price verification for paid agent APIs, with signed MATCH and DRIFT attestations.",
+  "lite_tools": [
+    "probe_endpoint",
+    "verify_listing",
+    "verify_attestation",
+    "probe_catalog"
+  ]
+}
