@@ -1,0 +1,69 @@
+[
+ {
+  "name": "verify_listing",
+  "arguments": {
+   "url": "https://mcp.classactionhero.app/mcp",
+   "listed_price": 0,
+   "currency": "USD"
+  },
+  "note": "G1 own fleet MCP host via its custom domain (workers.dev hosts get synthetic Cloudflare 404s on Worker to Worker probes), listed 0, expect reachable + PRICE_NOT_EXTRACTABLE + signed attestation + MCP response"
+ },
+ {
+  "name": "probe_endpoint",
+  "arguments": {
+   "url": "https://mcp.classactionhero.app/health"
+  },
+  "note": "G2 known public https API (fleet CAH health), expect reachable status 200"
+ },
+ {
+  "arguments": {
+   "listed_price": 0.01,
+   "url": "https://commerce-verify-nonexistent.invalid/health"
+  },
+  "name": "verify_listing",
+  "note": "G3 unreachable .invalid host, expect UNREACHABLE verdict with signed attestation"
+ },
+ {
+  "arguments": {
+   "currency": "USDC",
+   "listed_price": 999,
+   "url": "https://leads.masternetlimited.com/api/x402/market-pulse"
+  },
+  "name": "verify_listing",
+  "note": "G4 deliberate wrong listed price, live price extractable at 0.005 per refresh.py, expect DRIFT"
+ },
+ {
+  "arguments": {
+   "currency": "USDC",
+   "listed_price": 0.005,
+   "url": "https://www.api-xpay.com/x402/ping"
+  },
+  "name": "verify_listing",
+  "note": "G4b x402 MATCH case, live 0.005 per refresh.py"
+ },
+ {
+  "arguments": {
+   "attestation": {
+    "listed_price": 12345,
+    "live_price": 0.005,
+    "probe_id": "0000000000000000",
+    "probed_at": "2026-12-28T00:00:00.000Z",
+    "url": "https://www.api-xpay.com/x402/ping",
+    "verdict": "MATCH"
+   },
+   "signature": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "name": "verify_attestation",
+  "note": "G6 tampered/fake attestation fixture, expect INVALID verdict as a normal result"
+ },
+ {
+  "arguments": {},
+  "name": "probe_catalog",
+  "note": "G7 seed catalog snapshot, 7 entries"
+ },
+ {
+  "arguments": {},
+  "name": "verify_stats",
+  "note": "G7 stats, catalog size 7, distribution sums to 7"
+ }
+]
