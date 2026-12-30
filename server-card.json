@@ -1,0 +1,99 @@
+{
+  "name": "commerce-verify",
+  "version": "1.0.0",
+  "displayName": "Agent Commerce Verification",
+  "description": "Use verify_listing before paying any paid agent API: it probes the endpoint live, compares the live price to the listing, and returns a signed attestation (MATCH, DRIFT, PRICE_NOT_EXTRACTABLE, or UNREACHABLE). Use probe_endpoint for a raw reachability, x402, card rail, and MCP check. Use verify_atte",
+  "url": "https://commerce-verify-mcp.jzeichner.workers.dev/mcp",
+  "transport": "streamable-http",
+  "tools": [
+    {
+      "name": "probe_endpoint",
+      "description": "Call this to probe any https endpoint live: reachability, HTTP status, latency, content type, x402 payment requirements with the live price when machine-readable, card rail detection, and MCP initialize response for /mcp URLs. Returns the raw probe record with no verdict. SSRF-guarded: https only, private and local hosts rejected. Example: probe_endpoint with url \"https://uk-companies-mcp.jzeichner.workers.dev/health\".",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "https URL to probe"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "verify_listing",
+      "description": "Call this to verify a paid agent API listing: it probes the endpoint live, extracts the live price when machine-readable, compares it to the listed price you supply, and returns a signed attestation with verdict MATCH, DRIFT, PRICE_NOT_EXTRACTABLE, or UNREACHABLE. The attestation plus its HMAC signature can be re-checked any time with verify_attestation. Example: verify_listing with url \"https://www.api-xpay.com/x402/ping\" and listed_price 0.005.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "https URL of the endpoint whose listing is being verified"
+          },
+          "listed_price": {
+            "type": "number",
+            "description": "Price shown in the listing being checked, in the listing currency units (for example 0.005)"
+          },
+          "currency": {
+            "type": "string",
+            "description": "Optional currency label for the listed price, for example USDC or USD"
+          }
+        },
+        "required": [
+          "url",
+          "listed_price"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "verify_attestation",
+      "description": "Call this to check an attestation issued by verify_listing: pass the attestation object and its signature unchanged and this tool recomputes the HMAC-SHA256 signature and returns VALID when it matches or INVALID when any field was altered or the signature is wrong. INVALID is a normal result, not an error. Example: verify_attestation with the attestation object and signature returned by an earlier verify_listing call.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "attestation": {
+            "type": "object",
+            "description": "The attestation object returned by verify_listing, unchanged"
+          },
+          "signature": {
+            "type": "string",
+            "description": "The hex signature returned alongside the attestation"
+          }
+        },
+        "required": [
+          "attestation",
+          "signature"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "probe_catalog",
+      "description": "Call this to see the seed verification catalog: real paid-agent and fleet MCP endpoints with their listed prices, listing sources, and the latest probe result and verdict for each one. Pass name to return a single entry by its catalog name. Results are the latest catalog snapshot, labelled with its probe time; use probe_endpoint for a fresh live probe. Example: probe_catalog with no arguments returns the latest refresh result for every seed catalog entry.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Optional catalog entry name to return just that entry"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "verify_stats",
+      "description": "Call this for the verification layer at a glance: seed catalog size, when the catalog was last probed, and the verdict distribution from that snapshot (MATCH, DRIFT, PRICE_NOT_EXTRACTABLE, UNREACHABLE counts). Example: verify_stats with no arguments returns catalog size, last refresh time, and the verdict distribution.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "homepage": "https://commerce-verify-mcp.jzeichner.workers.dev/"
+}
