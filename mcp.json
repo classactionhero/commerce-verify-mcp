@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "commerce-verify": {
+      "url": "https://commerce-verify-mcp.jzeichner.workers.dev/mcp",
+      "type": "streamable-http"
+    }
+  }
+}
