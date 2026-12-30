@@ -1,0 +1,6 @@
+{
+  "name": "commerce-verify",
+  "version": "1.0.0",
+  "description": "Live price verification for paid agent APIs, with signed MATCH and DRIFT attestations.",
+  "mcpServers": "./mcp.json"
+}
