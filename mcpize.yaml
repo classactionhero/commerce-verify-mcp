@@ -1,0 +1,18 @@
+# mcpize.yaml — MCPize pricing sync for this server's MCPize listing.
+# The server itself is a bring-your-own-endpoint listing (it runs on Cloudflare
+# Workers, not on MCPize hosting); this file exists so the pricing set in the
+# MCPize dashboard on 2026-12-31 is also on record in the repo and a future
+# redeploy cannot silently drop it. The dashboard is the source of truth at
+# runtime. Schema: https://mcpize.com/case/mcpize-yaml
+pricing:
+  protocol: x402
+  network: base
+  recipient: "0xE4e8B8B7458413ffB5fE724575205099dfF8A041"
+  asset: usdc
+  tools:
+    - name: verify_listing
+      price: "0.05"
+      description: "Verify a paid agent API listing: probes the endpoint live, compares the live price to the listed price, and returns a signed attestation."
+    - name: verify_attestation
+      price: "0.05"
+      description: "Check an attestation issued by verify_listing: recomputes the HMAC-SHA256 signature and returns VALID when it matches."
